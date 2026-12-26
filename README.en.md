@@ -26,17 +26,18 @@ The private data directory defaults to `~/.ai-workbench`. Set `CODEX_WORKBENCH_H
 
 ## Workflow
 
-1. Register existing project directories without moving their contents.
-2. Read the project brief and only the knowledge cards relevant to the task.
-3. Start work with a stable task key and a baseline. Existing active or completed matches are returned for review instead of silently duplicated. Reopen a completed task only when its baseline changed.
-4. Record checkpoints, then finish with actual checks, output paths, uncovered items, and a next step.
-5. Add a knowledge card only when a method is reusable; record its source, applicability, evidence, exceptions, and review condition.
+1. Use `overview` to see registered projects, open task states, and recent completions.
+2. Import project metadata with `project import --file projects.json --dry-run`, review the report, then run the import without `--dry-run`. This registers folder references only; it does not import chat contents or invent tasks.
+3. Triage project records with `project status`, then create task records only for work whose current state has been verified.
+4. Read a project brief and relevant knowledge, start tasks with stable keys and baselines, and record checks and handoffs.
+5. Use explicit task statuses for work that is in progress, waiting, blocked, paused, or complete. Different tasks may be open in the same project.
+6. Add a knowledge card only when a method is reusable; record its source, applicability, evidence, exceptions, and review condition.
 
 Run `node ./bin/workbench.mjs --help` for all commands and append `--json` for machine-readable output. `doctor` checks the local records and evidence paths.
 
 See [the CLI reference](docs/cli.md) for command details and the JSON contract. See [privacy notes](docs/privacy.md) before recording personal data.
 
-The CLI serializes workbench writes for one project. It cannot lock direct edits in the registered project, and similar natural-language requests still require Codex to compare intent and baselines.
+The CLI serializes workbench record writes for one project. It cannot lock direct edits in the registered project, and similar natural-language requests still require Codex to compare intent and baselines.
 
 ## Inspiration and license
 

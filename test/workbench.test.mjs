@@ -11,14 +11,20 @@ import {
   checkpointTask,
   doctor,
   finishTask,
+  getProject,
   initialize,
+  importProjects,
   integrate,
   integrationStatus,
   listTasks,
+  listProjects,
+  overview,
   reopenTask,
   resumeTask,
   searchKnowledge,
   setKnowledgeStatus,
+  setProjectStatus,
+  setTaskStatus,
   startTask,
 } from "../src/workbench.mjs";
 
@@ -87,6 +93,41 @@ test("changed baselines reopen work as a separate task and retain the completed 
     assert.equal(reopened.reopenedFrom, started.task.id);
     assert.equal(reopened.status, "in_progress");
     assert.equal((await listTasks(fx.root, "sample")).length, 2);
+  } finally { await fx.close(); }
+});
+
+test("different tasks can be open in the same project and their statuses appear in overview", async () => {
+  const fx = await fixture();
+  try {
+    const first = await startTask(fx.root, "sample", { title: "Update API", key: "update-api", baseline: "commit-a" });
+    const second = await startTask(fx.root, "sample", { title: "Refresh docs", key: "refresh-docs", baseline: "commit-a", sourceThreadId: "thread-123", sourceThreadTitle: "Refresh the README" });
+    assert.equal(first.disposition, "started");
+    assert.equal(second.disposition, "started");
+    await setTaskStatus(fx.root, "sample", first.task.id, { ownerToken: first.task.owner.token, status: "blocked", note: "Waiting for the API contract" });
+    await setProjectStatus(fx.root, "sample", { status: "active", note: "Current quarter work" });
+    const result = await overview(fx.root);
+    assert.equal(result.totals.projects, 1);
+    assert.equal(result.totals.taskCounts.blocked, 1);
+    assert.equal(result.totals.taskCounts.in_progress, 1);
+    assert.equal(result.projects[0].portfolioStatus, "active");
+    assert.equal(result.openTasks.find((task) => task.id === second.task.id).sourceThread.id, "thread-123");
+  } finally { await fx.close(); }
+});
+
+test("project import is idempotent, keeps extra roots, and dry-run does not register", async () => {
+  const fx = await fixture();
+  try {
+    const secondary = path.join(fx.base, "secondary");
+    await mkdir(secondary);
+    const source = { projects: [{ projectId: "codex-project-1", label: "Imported project", path: fx.projectPath, rootPaths: [fx.projectPath, secondary] }] };
+    const preview = await importProjects(fx.root, source, { dryRun: true });
+    assert.equal(preview.imported.length, 1);
+    assert.equal((await listProjects(fx.root)).length, 1);
+    await importProjects(fx.root, source);
+    await importProjects(fx.root, source);
+    const project = await getProject(fx.root, "codex-project-1");
+    assert.deepEqual(project.rootPaths, [fx.projectPath, secondary]);
+    assert.equal((await listProjects(fx.root)).length, 2);
   } finally { await fx.close(); }
 });
 

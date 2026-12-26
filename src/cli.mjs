@@ -1,4 +1,5 @@
 import path from "node:path";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
   acceptTask,
@@ -12,14 +13,18 @@ import {
   finishTask,
   getProject,
   initialize,
+  importProjects,
   integrate,
   integrationStatus,
   listProjects,
   listTasks,
+  overview,
   reopenTask,
   resumeTask,
   searchKnowledge,
   setKnowledgeStatus,
+  setProjectStatus,
+  setTaskStatus,
   startTask,
 } from "./workbench.mjs";
 
@@ -36,7 +41,7 @@ function parseArgs(args) {
       continue;
     }
     const name = item.slice(2);
-    if (["json", "adopt", "takeover", "version", "help", "confirm"].includes(name)) {
+    if (["json", "adopt", "takeover", "version", "help", "confirm", "dry-run"].includes(name)) {
       options[name] = true;
       continue;
     }
@@ -59,10 +64,14 @@ Usage: codex-workbench [--root DIR] [--json] <command> [subcommand] [options]
 Commands:
   init [--adopt]                                                Initialize a private workbench
   project add --id ID --name NAME --path DIR                    Register an existing project
+  project import --file JSON [--dry-run]                         Import a Codex project list
   project list | show ID                                        Find registered projects
+  project status ID --value STATUS [--note TEXT]                Triage a project
+  overview                                                       Show all project and task states
   brief ID [--query TEXT]                                       Load state and matching knowledge
-  task start PROJECT --title TEXT --baseline TEXT [--key ID]    Start or find existing work
+  task start PROJECT --title TEXT --baseline TEXT [--key ID] [--status STATUS] [--source-thread ID]
   task list PROJECT [--status STATUS]                           List tasks
+  task status PROJECT --id TASK --owner TOKEN --value STATUS --note TEXT
   task checkpoint PROJECT --id TASK --owner TOKEN --note TEXT   Save a handoff checkpoint
   task resume PROJECT --id TASK --takeover --reason TEXT        Explicitly take ownership
   task reopen PROJECT --id TASK --baseline TEXT                 Recheck a completed task on a changed baseline
@@ -90,14 +99,23 @@ async function dispatch(positional, options) {
   if (!command || command === "help" || command === "--help" || options.help) return success(helpText());
   if (command === "init") return success("Workbench initialized.", await initialize(root, { adopt: options.adopt }));
   if (command === "project") {
-    if (subcommand === "add") return success("Project registered.", await addProject(root, { id: options.id, name: options.name, projectPath: options.path, description: options.description }));
+    if (subcommand === "add") return success("Project registered.", await addProject(root, { id: options.id, name: options.name, projectPath: options.path, rootPaths: options["root-path"] || [], description: options.description }));
+    if (subcommand === "import") {
+      const importFile = Array.isArray(options.file) ? options.file.at(-1) : options.file;
+      if (!importFile) throw new Error("project import requires --file PATH");
+      const imported = JSON.parse(await readFile(path.resolve(importFile), "utf8"));
+      return success(options["dry-run"] ? "Project import preview." : "Projects imported.", await importProjects(root, imported, { dryRun: options["dry-run"] }));
+    }
     if (subcommand === "list") return success("Registered projects.", { projects: await listProjects(root) });
     if (subcommand === "show") return success("Project details.", await getProject(root, rest[0] || options.id));
+    if (subcommand === "status") return success("Project status updated.", await setProjectStatus(root, rest[0], { status: options.value, note: options.note }));
   }
+  if (command === "overview") return success("Portfolio overview.", await overview(root));
   if (command === "brief") return success("Project brief.", await brief(root, subcommand, options.query || ""));
   if (command === "task") {
-    if (subcommand === "start") return success("Task start checked.", await startTask(root, rest[0], { title: options.title, key: options.key, baseline: options.baseline, ownerLabel: options.owner, nextStep: options.next }));
+    if (subcommand === "start") return success("Task start checked.", await startTask(root, rest[0], { title: options.title, key: options.key, baseline: options.baseline, status: options.status, ownerLabel: options.owner, nextStep: options.next, sourceThreadId: options["source-thread"], sourceThreadTitle: options["source-thread-title"] }));
     if (subcommand === "list") return success("Project tasks.", { tasks: await listTasks(root, rest[0], { status: options.status }) });
+    if (subcommand === "status") return success("Task status updated.", { task: await setTaskStatus(root, rest[0], options.id, { ownerToken: options.owner, status: options.value, note: options.note }) });
     if (subcommand === "checkpoint") return success("Checkpoint recorded.", { task: await checkpointTask(root, rest[0], options.id, { ownerToken: options.owner, note: options.note }) });
     if (subcommand === "resume") return success("Task ownership taken over.", { task: await resumeTask(root, rest[0], options.id, { takeover: options.takeover, reason: options.reason, ownerLabel: options.owner }) });
     if (subcommand === "reopen") return success("Task reopened for a changed baseline.", { task: await reopenTask(root, rest[0], options.id, { baseline: options.baseline, ownerLabel: options.owner }) });
