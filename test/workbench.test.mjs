@@ -170,15 +170,17 @@ test("knowledge cards are searchable, deduplicated, and record verification scop
 test("global integration preserves existing instructions and is idempotent", async () => {
   const fx = await fixture();
   const home = path.join(fx.base, "codex-home");
+  const projectsRoot = path.join(fx.base, "Projects");
   const ruleFile = path.join(home, "AGENTS.md");
   try {
     await mkdir(home);
     await writeFile(ruleFile, "# Existing rules\nKeep this line.\n");
-    await integrate(fx.root, { codexHome: home });
-    await integrate(fx.root, { codexHome: home });
+    await integrate(fx.root, { codexHome: home, projectsRoot });
+    await integrate(fx.root, { codexHome: home, projectsRoot });
     const content = await readFile(ruleFile, "utf8");
     assert.match(content, /Keep this line\./);
     assert.equal((content.match(/codex-workbench:begin/g) || []).length, 1);
+    assert.ok(content.includes(projectsRoot));
     assert.equal((await integrationStatus({ codexHome: home })).installed, true);
     assert.equal((await integrationStatus({ codexHome: home })).skillInstalled, true);
     await integrate(fx.root, { codexHome: home, remove: true });

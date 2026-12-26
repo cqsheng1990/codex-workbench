@@ -739,9 +739,10 @@ export async function doctor(root) {
   return { ok: issues.length === 0, root: path.resolve(root), projectCount: Object.keys(manifest.projects).length, issueCount: issues.length, issues };
 }
 
-export async function integrate(root, { codexHome = process.env.CODEX_HOME || path.join(os.homedir(), ".codex"), remove = false } = {}) {
+export async function integrate(root, { codexHome = process.env.CODEX_HOME || path.join(os.homedir(), ".codex"), projectsRoot = process.env.CODEX_PROJECTS_ROOT || path.join(os.homedir(), "Projects"), remove = false } = {}) {
   const absoluteRoot = path.resolve(root);
   const absoluteHome = path.resolve(codexHome);
+  const absoluteProjectsRoot = path.resolve(projectsRoot);
   const globalRules = path.join(absoluteHome, "AGENTS.md");
   const skillSource = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "codex-workbench", "SKILL.md");
   const skillTarget = path.join(absoluteHome, "skills", "codex-workbench", "SKILL.md");
@@ -779,6 +780,7 @@ export async function integrate(root, { codexHome = process.env.CODEX_HOME || pa
     `Run: node \"${normalizedCli}\" --root \"${absoluteRoot}\" overview --json`,
     `Run: node \"${normalizedCli}\" --root \"${absoluteRoot}\" project list --json`,
     `Run: node \"${normalizedCli}\" --root \"${absoluteRoot}\" brief <project-id> --query \"<task keywords>\" --json`,
+    `For a genuinely new long-running project, default to \"${absoluteProjectsRoot}\\<project-name>\". Before creating a folder, compare the project list, current folder, and goal to avoid a duplicate. Use one stable folder per project; do not create a new project for each task or move existing projects just to match this convention. Create a README with goal, source inputs, expected outputs, acceptance checks, current state, and next step; create inputs/work/outputs/docs/logs folders when useful. Register the new directory once with a stable id and its absolute primary path.`,
     `Use the installed codex-workbench skill or ${skillTarget.replaceAll("\\", "/")} for exact command syntax. For an unregistered project, run project add with a stable id, name, and absolute path. Start with task start using a stable key and baseline, and request JSON output.`,
     "When the result is `completed_match`, inspect its exact outputs and checks before repeating work. When the baseline changed, explain the difference and use `task reopen PROJECT --id TASK --baseline NEW` to track affected work. For `resume_existing`, take over only when this session is intended to continue it.",
     "Different tasks can run in parallel within one project. Use a stable task key to prevent duplicate records for the same task, coordinate overlapping file edits, and set waiting/blocked/paused states explicitly. Record meaningful checkpoints with `task checkpoint`; finish with actual checks, existing output paths, uncovered items, and a concrete next step. Do not claim user acceptance unless the user explicitly accepted the result.",

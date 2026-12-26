@@ -22,7 +22,7 @@ node ./bin/workbench.mjs --root "$HOME/AI-Workbench" integrate install
 
 The private data directory defaults to `~/.ai-workbench`. Set `CODEX_WORKBENCH_HOME` or use `--root DIR` to choose another location. Project paths, task history, and personal knowledge stay in that data directory and are not part of this repository.
 
-`integrate install` adds an idempotent marked block to the Codex user's `AGENTS.md` and preserves other content. Pass `--codex-home DIR` when Codex uses a non-default home. Run `integrate remove` to remove only the marked block.
+`integrate install` adds an idempotent marked block to the Codex user's `AGENTS.md` and preserves other content. Pass `--codex-home DIR` when Codex uses a non-default home and `--projects-root DIR` to choose a local default parent folder for new projects. Run `integrate remove` to remove only the marked block.
 
 ## Workflow
 
@@ -36,6 +36,8 @@ The private data directory defaults to `~/.ai-workbench`. Set `CODEX_WORKBENCH_H
 Run `node ./bin/workbench.mjs --help` for all commands and append `--json` for machine-readable output. `doctor` checks the local records and evidence paths.
 
 See [the CLI reference](docs/cli.md) for command details and the JSON contract. See [privacy notes](docs/privacy.md) before recording personal data.
+See [the project creation rule](docs/creating-projects.md) for choosing a stable project root and registering new work.
+Set `CODEX_PROJECTS_ROOT` or pass `--projects-root DIR` to `integrate install` to choose the local default parent directory. The personal path stays in local Codex instructions rather than this public repository.
 
 The CLI serializes workbench record writes for one project. It cannot lock direct edits in the registered project, and similar natural-language requests still require Codex to compare intent and baselines.
 

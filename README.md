@@ -28,7 +28,9 @@ node .\bin\workbench.mjs --root "$HOME\AI-Workbench" project list
 node .\bin\workbench.mjs --root "$HOME\AI-Workbench" integrate install
 ```
 
-`integrate install` 只更新用户 Codex home 下 `AGENTS.md` 中由 `codex-workbench:begin/end` 标记的区块。它会保留原文件内容，重复运行只更新该区块。传入 `--codex-home DIR` 可指定其他 Codex home。移除入口：
+`integrate install` 只更新用户 Codex home 下 `AGENTS.md` 中由 `codex-workbench:begin/end` 标记的区块。它会保留原文件内容，重复运行只更新该区块。传入 `--codex-home DIR` 可指定其他 Codex home；传入 `--projects-root DIR` 可指定该机器的新项目默认父目录。
+
+移除入口：
 
 ```powershell
 node .\bin\workbench.mjs integrate remove
@@ -59,7 +61,13 @@ $wb = "node .\bin\workbench.mjs --root $HOME\AI-Workbench"
 
 `project import` 支持 Codex 桌面项目列表的 JSON 结构。它只登记项目名称、稳定 id 和文件夹入口，不会导入对话内容或创建任务。导入后先用 `project status ID --value active|paused|archived|untriaged` 分诊项目，再为核实仍在做的工作创建任务记录。`overview` 会同时显示所有项目、开放任务状态和最近完成项。
 
+设置 `CODEX_PROJECTS_ROOT` 或运行 `integrate install --projects-root DIR` 来选择新项目的默认父目录。这个个人路径只写入本机 Codex 全局规则，不需要写进公开工作台仓库。
+
 任务状态包括 `in_progress`、`waiting`、`blocked`、`paused`、`complete`。同一项目可以有多个不同任务同时开放；稳定任务键负责阻止同一任务重复登记。若任务文件范围重叠，仍要先协调编辑责任。
+
+## 新项目创建规则
+
+为本机配置一个稳定的项目根目录，再把每个长期项目放在它自己的子目录。创建前先查 `overview`，避免给已有工作另建项目；现有仓库或已有项目保持原位置。新项目根目录稳定，不按日期或每个任务拆分。复制 [项目 README 模板](templates/project/README.md)，填好目标、来源、成果和下一步，再用 `project add` 登记。完整规则见 [新项目创建规范](docs/creating-projects.md)。
 
 ## 数据规则
 

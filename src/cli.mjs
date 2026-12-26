@@ -81,7 +81,7 @@ Commands:
   knowledge search TEXT                                         Find matching knowledge
   knowledge status --id ID --value STATUS [--evidence TEXT]
   doctor [--clear-lock PROJECT --confirm]                       Check records or clear inspected lock
-  integrate status | install | remove                           Manage the Codex global rule block
+  integrate status | install [--projects-root DIR] | remove     Manage Codex's global project rule
 
 The data directory defaults to CODEX_WORKBENCH_HOME or ~/.ai-workbench.
 Use --root DIR to select a different private data directory.
@@ -133,7 +133,7 @@ async function dispatch(positional, options) {
   }
   if (command === "integrate") {
     if (subcommand === "status") return success("Integration status.", await integrationStatus({ codexHome: options.codexHome }));
-    if (subcommand === "install") return success("Codex global instructions installed.", await integrate(root, { codexHome: options.codexHome }));
+    if (subcommand === "install") return success("Codex global instructions installed.", await integrate(root, { codexHome: options.codexHome, projectsRoot: options["projects-root"] }));
     if (subcommand === "remove") return success("Codex global instructions removed.", await integrate(root, { codexHome: options.codexHome, remove: true }));
   }
   throw new Error(`Unknown command.\n\n${helpText()}`);

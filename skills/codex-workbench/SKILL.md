@@ -15,3 +15,5 @@ Use this workflow only for substantive work that creates or changes files. Pure 
 6. Search existing knowledge before creating a draft card. Record the source, when it applies, the method, evidence, exceptions, and review condition.
 
 The lock coordinates CLI writes to the workbench. It does not lock direct edits in a registered project.
+
+When a request truly needs a new long-running project, use the configured project root and create one stable subfolder. Check `overview` first for an existing match, keep existing repositories in place, create the project README from `templates/project/README.md`, then register the absolute folder path once. See `docs/creating-projects.md` for the full rule.

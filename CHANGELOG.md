@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Define a consistent default folder and registration flow for new projects.
+- Add a reusable project README template and duplicate-check guidance.
+- Add a project-local AGENTS.md template for genuinely project-specific rules.
+
 ## 0.2.0
 
 - Add bulk import for Codex desktop project registries, project triage, and a cross-project overview.
